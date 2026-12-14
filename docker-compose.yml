@@ -1,0 +1,31 @@
+services:
+  db:
+    image: mariadb:10.11
+    container_name: chamilo3-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: senha_root_forte
+      MYSQL_DATABASE: chamilo
+      MYSQL_USER: chamilo
+      MYSQL_PASSWORD: senha_chamilo_forte
+    volumes:
+      - chamilo3_db_data:/var/lib/mysql
+
+  chamilo:
+    build: .
+    container_name: chamilo3-app
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "8080:80"
+    volumes:
+      - chamilo3_var:/var/www/html/var
+      - chamilo3_config:/var/www/html/config
+      - chamilo3_upload:/var/www/html/public/upload
+
+volumes:
+  chamilo3_db_data:
+  chamilo3_var:
+  chamilo3_config:
+  chamilo3_upload:
