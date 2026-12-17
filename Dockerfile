@@ -35,3 +35,19 @@ RUN curl -L https://github.com -o chamilo.zip \
     && rm chamilo.zip \
     && touch .env \
     && chown -R www-data:www-data /var/www/html
+
+    # Instalar dependências (wget para download, net-tools para scripts de controle do XAMPP)
+RUN apt update && apt install -y wget net-tools \
+    && rm -rf /var/lib/apt/lists/*
+
+# Baixar e instalar silenciosamente o XAMPP
+RUN wget -O xampp-installer https://psychz.dl.sourceforge.net/project/xampp/XAMPP%20Linux/8.2.12/xampp-linux-x64-8.2.12-0-installer.run \
+    && chmod 755 xampp-installer \
+    && ./xampp-installer --mode unattended --disable-components proftpd \
+    && rm xampp-installer
+
+# Expor portas do Apache e MySQL
+EXPOSE 80 3306
+
+# Iniciar serviços e manter o contêiner em execução
+CMD ["/bin/sh", "-c", "/opt/lampp/lampp startapache && /opt/lampp/lampp startmysql && tail -f /opt/lampp/logs/access_log"]
